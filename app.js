@@ -119,7 +119,7 @@ function renderBlock(p) {
     const rows = lines.map(l => l.split("｜").map(c => c.trim()));
     const cols = rows[0].length;
     if (rows.every(r => r.length === cols) && cols >= 2) {
-      const header = /^(時間|指標|選項|項目|研究方向)｜/.test(lines[0]);
+      const header = /^(時間|指標|選項|項目|研究方向|行程)｜/.test(lines[0]);
       return makeTable(rows, header);
     }
   }
@@ -269,7 +269,7 @@ function updateProgress() {
 async function main() {
   loadSettings();
   applyChrome();
-  const res = await fetch("content.json");
+  const res = await fetch("content.json?v=20261217a");
   state.book = await res.json();
   state.flat = flatten(state.book);
   buildToc();
