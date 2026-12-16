@@ -101,9 +101,11 @@ function openChapter(index) {
   prose.innerHTML = "";
   item.chapter.paragraphs.forEach(p => {
     const el = document.createElement("p");
-    el.textContent = p;
-    if (isDialoguePara(p)) el.classList.add("dialogue");
-    if (isMetaPara(p) || p.trim().length < 24 && !/[。！？!?]/.test(p)) {
+    const bold = p.trim().match(/^\*\*(.+)\*\*$/);
+    el.textContent = bold ? bold[1] : p;
+    if (bold) el.classList.add("dialogue", "lead-bold");
+    if (isDialoguePara(bold ? bold[1] : p)) el.classList.add("dialogue");
+    if (!bold && (isMetaPara(p) || p.trim().length < 24 && !/[。！？!?]/.test(p))) {
       if (/^(20\d{2}|香港時間|距離|技術奇點|\d{1,2}:\d{2}|\*|＊)/.test(p.trim())) {
         el.classList.add("no-indent", "meta");
       }

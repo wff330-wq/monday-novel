@@ -182,3 +182,5 @@ main { max-width: var(--measure); margin: 0 auto; padding: 1.25rem 1.15rem 6rem;
 }
 .cover-img { display: block; width: min(78vw, 340px); height: auto; aspect-ratio: 3 / 4; object-fit: cover; padding: 0; }
 .cover-img::after { display: none; }
+
+.prose p.lead-bold { font-weight: 700; }
