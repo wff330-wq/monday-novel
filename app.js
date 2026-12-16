@@ -87,6 +87,89 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 }
 
+
+function splitLines(p) {
+  return p.replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean);
+}
+
+function makeTable(rows, header) {
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  const table = document.createElement("table");
+  table.className = "novel-table";
+  rows.forEach((cells, ri) => {
+    const tr = document.createElement("tr");
+    cells.forEach(cell => {
+      const td = document.createElement(header && ri === 0 ? "th" : "td");
+      td.textContent = cell;
+      if (cell.length <= 8) td.classList.add("nowrap");
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function renderBlock(p) {
+  const lines = splitLines(p);
+  if (lines.length < 2) return null;
+
+  if (lines.every(l => l.includes("｜"))) {
+    const rows = lines.map(l => l.split("｜").map(c => c.trim()));
+    const cols = rows[0].length;
+    if (rows.every(r => r.length === cols) && cols >= 2) {
+      const header = /^(時間|指標|選項|項目|研究方向)｜/.test(lines[0]);
+      return makeTable(rows, header);
+    }
+  }
+
+  if (lines[0] === "系統" && lines[1].indexOf("有效AI科研能力") === 0 && (lines.length - 2) % 2 === 0) {
+    const rows = [[lines[0], lines[1]]];
+    for (let i = 2; i < lines.length; i += 2) rows.push([lines[i], lines[i + 1]]);
+    return makeTable(rows, true);
+  }
+
+  const bullet = l => l.startsWith("•");
+  const numbered = l => /^\d+\.\s/.test(l);
+  if (lines.some(bullet) || lines.some(numbered)) {
+    const box = document.createElement("div");
+    box.className = "list-block";
+    let list = null;
+    let listKind = null;
+    lines.forEach(line => {
+      const kind = bullet(line) ? "ul" : numbered(line) ? "ol" : null;
+      if (!kind) {
+        list = null;
+        listKind = null;
+        const h = document.createElement("p");
+        h.className = "list-lead";
+        h.textContent = line;
+        box.appendChild(h);
+        return;
+      }
+      if (!list || listKind !== kind) {
+        list = document.createElement(kind);
+        listKind = kind;
+        box.appendChild(list);
+      }
+      const li = document.createElement("li");
+      li.textContent = bullet(line) ? line.replace(/^•\s*/, "") : line.replace(/^\d+\.\s*/, "");
+      list.appendChild(li);
+    });
+    return box;
+  }
+
+  const box = document.createElement("div");
+  box.className = "line-block";
+  lines.forEach(line => {
+    const el = document.createElement("p");
+    el.textContent = line;
+    box.appendChild(el);
+  });
+  return box;
+}
+
 function openChapter(index) {
   if (index < 0 || index >= state.flat.length) return;
   state.index = index;
@@ -100,6 +183,11 @@ function openChapter(index) {
   const prose = document.getElementById("prose");
   prose.innerHTML = "";
   item.chapter.paragraphs.forEach(p => {
+    const block = renderBlock(p);
+    if (block) {
+      prose.appendChild(block);
+      return;
+    }
     const el = document.createElement("p");
     const bold = p.trim().match(/^\*\*(.+)\*\*$/);
     el.textContent = bold ? bold[1] : p;

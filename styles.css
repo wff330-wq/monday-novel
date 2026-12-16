@@ -162,9 +162,9 @@ main { max-width: var(--measure); margin: 0 auto; padding: 1.25rem 1.15rem 6rem;
   text-align: justify;
   text-justify: inter-ideograph;
 }
-.prose p.dialogue { text-indent: 0; }
-/* Chinese first-line indent for narrative paragraphs */
-.prose p { text-indent: 2em; }
+.prose p.dialogue { text-indent: 2em; }
+/* Narrative paragraphs sit flush; dialogue is indented two characters. */
+.prose p { text-indent: 0; }
 .prose p.no-indent, .prose p.meta { text-indent: 0; color: var(--text-muted); font-size: 0.95em; }
 .nav-row {
   display: flex; justify-content: space-between; gap: 0.75rem;
@@ -184,3 +184,33 @@ main { max-width: var(--measure); margin: 0 auto; padding: 1.25rem 1.15rem 6rem;
 .cover-img::after { display: none; }
 
 .prose p.lead-bold { font-weight: 700; }
+
+.table-wrap { margin: 0.9em 0 1.1em; overflow-x: auto; }
+.novel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans, var(--serif));
+  font-size: 0.86em;
+  line-height: 1.45;
+  text-indent: 0;
+}
+.novel-table th, .novel-table td {
+  border: 1px solid var(--border);
+  padding: 0.45em 0.55em;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.novel-table th {
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+.novel-table .nowrap { white-space: nowrap; }
+[data-theme="night"] .novel-table th,
+[data-theme="night"] .novel-table td { border-color: #57534e; }
+.list-block { margin: 0.2em 0 0.8em; }
+.list-block .list-lead { margin: 0 0 0.25em; text-indent: 0; }
+.list-block ul, .list-block ol { margin: 0.15em 0 0.7em; padding-left: 1.4em; }
+.list-block li { margin: 0.15em 0; text-align: left; }
+.line-block { margin: 0.2em 0 0.8em; }
+.line-block p { margin: 0 0 0.15em; text-indent: 0; text-align: left; }
